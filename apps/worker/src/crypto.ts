@@ -12,9 +12,11 @@ export const randomToken = () => hex(crypto.getRandomValues(new Uint8Array(32)))
  * The same key always gives the same token, so a new player whose first
  * response was lost gets their cookie on retry. No token is ever stored.
  */
-export async function tokenFor(secret: string, key: string) {
+export const tokenFor = (secret: string, key: string) => keyedHash(secret, `player-token:${key}`)
+
+export async function keyedHash(secret: string, value: string) {
   const k = await crypto.subtle.importKey('raw', text.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
-  return hex(await crypto.subtle.sign('HMAC', k, text.encode(`player-token:${key}`)))
+  return hex(await crypto.subtle.sign('HMAC', k, text.encode(value)))
 }
 
 export function randomCode() {

@@ -2,23 +2,45 @@ import { checkName, MAX_FRIENDS } from '@putyouat/shared'
 import { useState, type FormEvent } from 'react'
 import s from './ui.module.css'
 
-export function MyName({ onDone }: { onDone: (name: string) => void }) {
-  const [text, setText] = useState('')
+type WhoProps = {
+  /** Already known when the player tapped their name on a friend's line. */
+  name?: string
+  busy: boolean
+  problem: string
+  onDone: (who: { name: string; birthYear: number }) => void
+}
+
+/** Asked once, after the first lock. */
+export function Who({ name: known, busy, problem, onDone }: WhoProps) {
+  const [name, setName] = useState(known ?? '')
+  const [year, setYear] = useState('')
   const [error, setError] = useState('')
+  const thisYear = new Date().getFullYear()
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    const check = checkName(text, [])
-    if (check.ok) onDone(check.name)
-    else setError(check.reason)
+    const check = checkName(name, [])
+    if (!check.ok) return setError(check.reason)
+    if (!year) return setError('Pick the year you were born.')
+    onDone({ name: check.name, birthYear: Number(year) })
   }
   return (
     <main className={`${s.screen} ${s.scrolls}`}>
       <form className={s.body} onSubmit={submit} noValidate>
-        <h1 className={s.question}><label htmlFor="me">Locked. Who are you?</label></h1>
-        <input id="me" className={s.input} value={text} onChange={(e) => { setText(e.target.value); setError('') }}
-          placeholder="First name" autoComplete="given-name" autoCapitalize="words" enterKeyHint="next" autoFocus aria-describedby="me-error" />
-        <p id="me-error" role="alert" className={s.error}>{error}</p>
-        <button className={s.main}>That’s me</button>
+        <h1 className={s.question} tabIndex={-1}>{known ? `Locked. One thing, ${known}.` : 'Locked. Who are you?'}</h1>
+        {!known && (
+          <input className={s.input} value={name} onChange={(e) => { setName(e.target.value); setError('') }} aria-label="First name"
+            placeholder="First name" autoComplete="given-name" autoCapitalize="words" enterKeyHint="next" autoFocus aria-describedby="who-error" />
+        )}
+        <label className={s.label}>
+          What year were you born?
+          <select className={s.input} value={year} onChange={(e) => { setYear(e.target.value); setError('') }} aria-describedby="who-error">
+            <option value="" disabled>Year</option>
+            {Array.from({ length: 107 }, (_, i) => <option key={i}>{thisYear - i}</option>)}
+          </select>
+        </label>
+        <p>We don’t keep the year.</p>
+        <p id="who-error" role="alert" className={s.error}>{error || problem}</p>
+        <button className={s.main} aria-disabled={busy}>That’s me</button>
       </form>
     </main>
   )

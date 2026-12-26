@@ -16,8 +16,9 @@ export default defineConfig({
       use: { viewport: { width, height }, contextOptions: { reducedMotion } },
     }))),
   webServer: {
-    command: 'pnpm build:test && pnpm --filter @putyouat/web preview --port 4173 --strictPort',
-    port: 4173,
+    command: 'tests/e2e/server.sh',
+    url: 'http://localhost:4173/api/today?tz=UTC',
+    timeout: 90_000,
     reuseExistingServer: !process.env.CI,
   },
 })

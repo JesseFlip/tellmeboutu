@@ -345,7 +345,8 @@ All bodies and responses are JSON. Every write accepts an `Idempotency-Key` head
 | `GET /api/crews/:code` | Round state, filtered for this viewer |
 | `POST /api/crews/:code/claim` | Claim an open seat |
 | `POST /api/crews/:code/seats` | Add a seat |
-| `DELETE /api/crews/:code/seats/:id` | Remove a name (creator, or the person named) |
+| `DELETE /api/crews/:code/seats/:id` | Remove a name (creator, or the person named; anyone with the link while it is unclaimed) |
+| `POST /api/crews/:code/seats/:id/reopen` | Let a claimed name be claimed again (creator) |
 | `POST /api/crews/:code/placements` | Lock one or more placements |
 | `POST /api/reports` | Report a name or crew |
 | `POST /api/email/start`, `POST /api/email/finish` | Save or restore a player by email code |
@@ -576,12 +577,13 @@ These override the text above where they differ.
 | Dec 26, 2026 | A player answers each date once. Each crew shows its own current date's question, and that answer counts in every crew when the crew reaches the date. |
 | Dec 26, 2026 | The data model gains an age-passed field on `players`, a table for retry keys, and in milestone 4 a table for email codes. Birth year is never stored. Someone who fails the age check gets no player record. |
 | Dec 26, 2026 | The age check, data deletion and **Take my name off this** are built in milestone 3, before its gate. |
+| Dec 26, 2026 | Milestone 2 approved. Milestone 3 also builds the rate limits. Reopening a seat deletes that day's placements on it. |
+| Dec 26, 2026 | Crews on separate phones replace passing the phone, and the hidden **Next question** control is gone. |
+| Dec 26, 2026 | The average in the result message waits until two friends are revealed. |
+| Dec 26, 2026 | When a player leaves, a crew they started passes to its longest-standing other member. A crew with nobody else in it is deleted. |
 
 ### Still open
 
-- **Milestone 3:** the rate limits under "Abuse" have no milestone. Proposed: build them in milestone 3, because that is when strangers can first reach the API.
-- **Milestone 3:** if a claimed seat is reopened, the next person to claim it would see guesses made about the last one. Proposed: reopening deletes that day's placements on the seat.
+- **Copy to approve:** the lines a guesser sees: “3 off. Have you been following Jesse?”, “11 off. You pay attention.”, “24 off. Ask more questions.”, “37 off. Have you met Jesse?”
 - **Milestone 4:** two people who share two crews can see each other's answer in one, then place perfectly in the other. Proposed: count only a player's first placement of someone each day toward the crew record.
 - **Before launch:** the starter questions are still drafts, and `#41`-style numbering needs a launch date. Only approved questions can be scheduled outside local testing.
-- **Milestone 3:** with one friend revealed, the average in the result message is that friend's exact gap. Proposed: hide it until two are revealed.
-- **Milestone 3:** the verdict copy addresses the person being guessed. It needs a version for when the reader is the guesser.

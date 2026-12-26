@@ -1,7 +1,3 @@
-import questions from '../../../content/questions.json'
-
-export type Question = (typeof questions)[number]
-
 /** Sunday first, to match Date.getUTCDay(). */
 export const COATS = [
   { name: 'Slate', hex: '#3A3F47' },
@@ -38,7 +34,5 @@ export function isTimeZone(name: string) {
 /** Only the year is known, so the year someone turns 18 does not count yet. */
 export const isAdult = (birthYear: number, today: string) => Number(today.slice(0, 4)) - birthYear > 18
 
-export const dayNumber = (date: string) => Date.parse(`${date}T00:00:00Z`) / DAY_MS
-export const dateOf = (day: number) => new Date(day * DAY_MS).toISOString().slice(0, 10)
+const dateOf = (day: number) => new Date(day * DAY_MS).toISOString().slice(0, 10)
 export const coatFor = (date: string) => COATS[new Date(`${date}T00:00:00Z`).getUTCDay()]!
-export const questionFor = (day: number): Question => questions[day % questions.length]!

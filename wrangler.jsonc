@@ -5,11 +5,15 @@
   "assets": {
     "directory": "./apps/web/dist",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/c/*", "/og/*"]
   },
   // No database_id: Wrangler creates the database on first deploy and links it by name.
   "d1_databases": [{ "binding": "DB", "database_name": "putyouat", "migrations_dir": "db/migrations" }],
-  // Clears old retry keys once a day.
+  "r2_buckets": [{ "binding": "PREVIEWS", "bucket_name": "putyouat-previews" }],
+  "ratelimits": [{ "name": "WRITES", "namespace_id": "1", "simple": { "limit": 60, "period": 60 } }],
+  "rules": [{ "type": "Data", "globs": ["**/*.ttf"], "fallthrough": true }],
+  // Clears old retry keys, limits, preview images and names nobody claimed, once a day.
   "triggers": { "crons": ["17 9 * * *"] }
   // TOKEN_SECRET is set with `wrangler secret put TOKEN_SECRET`, or in .dev.vars locally.
 }

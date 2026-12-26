@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm'
-import { getCookie, setCookie } from 'hono/cookie'
+import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { Refusal, type Ctx, type Db, type Player } from './context.ts'
 import { sha256 } from './crypto.ts'
 import { players } from './schema.ts'
@@ -19,6 +19,13 @@ export async function findPlayer(c: Ctx, db: Db, now: Date): Promise<Player | nu
 
 export const remember = (c: Ctx, token: string) =>
   setCookie(c, COOKIE, token, { httpOnly: true, secure: true, sameSite: 'Lax', path: '/', maxAge: 365 * 24 * 60 * 60 })
+
+export const forget = (c: Ctx) => deleteCookie(c, COOKIE, { secure: true, path: '/' })
+
+/** After a failed age check this browser waits a day, so changing the year does not help. Nothing else is kept. */
+export const turnAway = (c: Ctx) =>
+  setCookie(c, 'later', '1', { httpOnly: true, secure: true, sameSite: 'Lax', path: '/', maxAge: 24 * 60 * 60 })
+export const turnedAway = (c: Ctx) => getCookie(c, 'later') === '1'
 
 export function needPlayer(c: Ctx): Player {
   const player = c.get('player')

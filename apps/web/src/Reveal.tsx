@@ -1,18 +1,24 @@
-import { rating, valueToY, verdict } from '@putyouat/shared'
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { valueToY } from '@putyouat/shared'
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Line, nameClass, type Size } from './Line.tsx'
 import s from './ui.module.css'
 
+export type Mark = { name: string; value: number }
 type Props = {
   head: ReactNode
   low: string
   high: string
-  me: string
-  guesser: string
-  answer: number
-  placement: number
+  /** Already on the line. */
+  yours: Mark
+  /** Drops in. */
+  theirs: Mark
   gap: number
+  emoji: string
+  verdict: string
+  /** What a screen reader hears at the end. */
+  say: string
   announce: (text: string) => void
+  extra?: ReactNode
   onDone: () => void
 }
 
@@ -20,49 +26,45 @@ const HOLD = 400
 const DROP = 600
 const COUNT = 600
 
-export function Reveal({ head, low, high, me, guesser, answer, placement, gap, announce, onDone }: Props) {
+export function Reveal({ head, low, high, yours, theirs, gap, emoji, verdict, say, announce, extra, onDone }: Props) {
   const [done, setDone] = useState(false)
   const count = useRef<HTMLParagraphElement>(null)
-  const finish = () => {
-    setDone(true)
-    announce(`You said ${answer}. ${guesser} put you at ${placement}. ${verdict(gap, guesser)}`)
-  }
+  const after = { visibility: done ? 'visible' : 'hidden' } as const
   return (
     <main className={s.screen}>
       <div className={s.head}>{head}</div>
       <Line low={low} high={high}>
-        {(size) => <Drop {...{ size, me, guesser, answer, placement, gap, count }} onFinish={finish} />}
+        {(size) => <Drop {...{ size, yours, theirs, gap, count }} onFinish={() => { setDone(true); announce(say) }} />}
       </Line>
       <div className={s.foot}>
         <p key={String(done)} ref={count} className={s.gap} aria-hidden="true" data-testid="gap">{done ? gap : ''}&nbsp;</p>
         {/* Laid out from the start, so nothing shifts when it appears. */}
-        <p className={s.verdict} style={{ visibility: done ? 'visible' : 'hidden' }} data-testid="verdict">
-          <span aria-hidden="true">{rating(gap).emoji} </span>{verdict(gap, guesser)}
-        </p>
-        <button className={s.main} style={{ visibility: done ? 'visible' : 'hidden' }} onClick={onDone}>Pass it on</button>
+        <p className={s.verdict} style={after} data-testid="verdict"><span aria-hidden="true">{emoji} </span>{verdict}</p>
+        <button className={s.main} style={after} onClick={onDone}>Keep going</button>
+        {extra && <div style={after}>{extra}</div>}
       </div>
     </main>
   )
 }
 
-type DropProps = Pick<Props, 'me' | 'guesser' | 'answer' | 'placement' | 'gap'> & {
+type DropProps = Pick<Props, 'yours' | 'theirs' | 'gap'> & {
   size: Size
-  count: React.RefObject<HTMLParagraphElement | null>
+  count: RefObject<HTMLParagraphElement | null>
   onFinish: () => void
 }
 
-function Drop({ size: { h }, me, guesser, answer, placement, gap, count, onFinish }: DropProps) {
-  const theirs = useRef<HTMLDivElement>(null)
+function Drop({ size: { h }, yours, theirs, gap, count, onFinish }: DropProps) {
+  const falling = useRef<HTMLDivElement>(null)
   const bracket = useRef<HTMLDivElement>(null)
-  const mineY = valueToY(answer, h)
-  const theirY = valueToY(placement, h)
+  const yourY = valueToY(yours.value, h)
+  const theirY = valueToY(theirs.value, h)
 
   // Plays once. A later resize only moves the finished marks.
   useLayoutEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return onFinish()
-    const above = -theirs.current!.parentElement!.getBoundingClientRect().top - 40
+    const above = -falling.current!.parentElement!.getBoundingClientRect().top - 40
     const moves = [
-      theirs.current!.animate(
+      falling.current!.animate(
         [{ transform: `translateY(${above}px)` }, { transform: `translateY(${theirY}px)` }],
         { delay: HOLD, duration: DROP, fill: 'backwards', easing: 'cubic-bezier(.3,1.25,.5,1)' }),
       bracket.current!.animate(
@@ -87,18 +89,15 @@ function Drop({ size: { h }, me, guesser, answer, placement, gap, count, onFinis
 
   return (
     <div className={s.reveal} aria-hidden="true">
-      {gap > 0 && (
-        <div ref={bracket} className={s.bracket}
-          style={{ top: Math.min(mineY, theirY), height: Math.abs(mineY - theirY), transformOrigin: mineY < theirY ? 'top' : 'bottom' }} />
-      )}
-      {gap === 0 && <div ref={bracket} />}
-      <div className={`${s.mark} ${s.fixed} ${s.mine}`} style={{ transform: `translateY(${mineY}px)` }}>
-        <span className={nameClass(me)} data-side="left">{me}</span>
-        <span className={s.value} data-side="left">{answer}</span>
+      <div ref={bracket} className={s.bracket} hidden={gap === 0}
+        style={{ top: Math.min(yourY, theirY), height: Math.abs(yourY - theirY), transformOrigin: yourY < theirY ? 'top' : 'bottom' }} />
+      <div className={`${s.mark} ${s.fixed} ${s.mine}`} style={{ transform: `translateY(${yourY}px)` }}>
+        <span className={nameClass(yours.name)} data-side="left">{yours.name}</span>
+        <span className={s.value} data-side="left">{yours.value}</span>
       </div>
-      <div ref={theirs} className={`${s.mark} ${s.fixed}`} style={{ transform: `translateY(${theirY}px)` }}>
-        <span className={nameClass(guesser)} data-side="right">{guesser}</span>
-        <span className={s.value} data-side="right">{placement}</span>
+      <div ref={falling} className={`${s.mark} ${s.fixed}`} style={{ transform: `translateY(${theirY}px)` }}>
+        <span className={nameClass(theirs.name)} data-side="right">{theirs.name}</span>
+        <span className={s.value} data-side="right">{theirs.value}</span>
       </div>
     </div>
   )

@@ -9,6 +9,14 @@ export function rating(gap: number): Rating {
   return { emoji: '🔴', label: 'Way off' }
 }
 
+/** Addressed to the guesser, once they see the real answer. */
+export function verdictOnGuess(gap: number, name: string) {
+  if (gap <= 5) return `${gap} off. Have you been following ${name}?`
+  if (gap <= 15) return `${gap} off. You pay attention.`
+  if (gap <= 30) return `${gap} off. Ask more questions.`
+  return `${gap} off. Have you met ${name}?`
+}
+
 /** Addressed to the person who was guessed. */
 export function verdict(gap: number, guesser: string) {
   if (gap <= 5) return `${gap} off. Slightly creepy.`

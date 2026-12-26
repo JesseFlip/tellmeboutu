@@ -33,6 +33,7 @@ export const seats = sqliteTable('seats', {
   nameKey: text('name_key').notNull(),
   playerId: text('player_id').references(() => players.id),
   createdBy: text('created_by').notNull().references(() => players.id),
+  createdAt: integer('created_at').notNull().default(0),
   claimedAt: integer('claimed_at'),
   removedAt: integer('removed_at'),
 }, (t) => [
@@ -85,6 +86,13 @@ export const reports = sqliteTable('reports', {
   reason: text().notNull(),
   createdAt: integer('created_at').notNull(),
   resolvedAt: integer('resolved_at'),
+})
+
+/** Counts for limits longer than a minute. The key is a keyed hash, so no address is kept. */
+export const limits = sqliteTable('limits', {
+  keyHash: text('key_hash').primaryKey(),
+  startedAt: integer('started_at').notNull(),
+  count: integer().notNull(),
 })
 
 /** One row per finished write that carried an Idempotency-Key. Kept for two days. */

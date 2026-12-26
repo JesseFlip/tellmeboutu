@@ -1,9 +1,12 @@
 import { snapToLine, valueToY, yToValue, type Question } from '@putyouat/shared'
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { saveMark, savedMark } from './device.ts'
 import { Line, Marks, nameClass, type Mark, type Size } from './Line.tsx'
 import s from './ui.module.css'
 
 type Props = {
+  /** Names this mark on the phone, so a lock that fails is not lost. */
+  id: string
   question: Question
   head: ReactNode
   /** Spoken label for the slider. */
@@ -12,6 +15,8 @@ type Props = {
   mine?: boolean
   marks?: Mark[]
   extra?: ReactNode
+  busy?: boolean
+  problem?: string
   onLock: (value: number) => void
 }
 
@@ -20,16 +25,17 @@ const THUMB_CLEARANCE = 44
 const NUMBER_WIDTH = 92
 
 /** One marker, moved by a thumb anywhere on the screen or by the keyboard. */
-export function Placer({ question, head, label, name, mine, marks = [], extra, onLock }: Props) {
+export function Placer({ id, question, head, label, name, mine, marks = [], extra, busy, problem, onLock }: Props) {
+  const [saved] = useState(() => savedMark(id))
   const size = useRef<Size>({ w: 0, h: 0 })
-  const value = useRef(50)
+  const value = useRef(saved ?? 50)
   const marker = useRef<HTMLDivElement>(null)
   const number = useRef<HTMLSpanElement>(null)
   const range = useRef<HTMLInputElement>(null)
   const track = useRef<DOMRect | null>(null)
   const pointer = useRef<{ id: number; x: number; y: number } | null>(null)
   const frame = useRef(0)
-  const [moved, setMoved] = useState(false)
+  const [moved, setMoved] = useState(saved !== null)
   const [dragging, setDragging] = useState(false)
 
   // Dragging writes to the page directly. React renders only at the start and end.
@@ -64,6 +70,12 @@ export function Placer({ question, head, label, name, mine, marks = [], extra, o
     if (!p || !box) return
     setValue(yToValue(p.y - box.top, box.height))
     draw(snapToLine(p.y - box.top, box.height), p.x - box.left)
+  }
+
+  const lock = () => {
+    if (!moved || busy) return
+    saveMark(id, value.current)
+    onLock(value.current)
   }
 
   const settle = () => draw(valueToY(value.current, size.current.h))
@@ -111,7 +123,7 @@ export function Placer({ question, head, label, name, mine, marks = [], extra, o
   return (
     <main className={`${s.screen} ${s.drag}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       <div className={s.head}>{head}</div>
-      <Line low={question.low_label} high={question.high_label}>
+      <Line low={question.lowLabel} high={question.highLabel}>
         {(measured) => (
           <>
             <Marks marks={marks} size={measured} sides="left" dimmed={dragging} />
@@ -119,7 +131,7 @@ export function Placer({ question, head, label, name, mine, marks = [], extra, o
               <span className={nameClass(name)} data-side="right">{name}</span>
             </div>
             <span ref={number} className={s.number} aria-hidden="true" data-testid="number" />
-            <input ref={range} className={s.range} type="range" min="0" max="100" step="1" defaultValue="50" aria-label={label}
+            <input ref={range} className={s.range} type="range" min="0" max="100" step="1" defaultValue={value.current} aria-label={label}
               onChange={(e) => step(Number(e.currentTarget.value))}
               onKeyDown={(e) => {
                 const by = { PageUp: 10, PageDown: -10 }[e.key]
@@ -133,8 +145,8 @@ export function Placer({ question, head, label, name, mine, marks = [], extra, o
         )}
       </Line>
       <div className={s.foot}>
-        <p className={s.hint}>{moved ? '' : 'Drag anywhere to move the mark.'}</p>
-        <button className={s.main} aria-disabled={!moved} onClick={() => moved && onLock(value.current)}>Lock it in</button>
+        <p className={s.hint} role="status">{problem ? problem : moved ? '' : 'Drag anywhere to move the mark.'}</p>
+        <button className={s.main} aria-disabled={!moved || busy} onClick={lock}>Lock it in</button>
         {extra}
       </div>
     </main>

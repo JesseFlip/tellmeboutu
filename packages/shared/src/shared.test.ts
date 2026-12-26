@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import questions from '../../../content/questions.json'
 import {
-  COATS, buildNudge, checkName, coatFor, dayNumber, fanOut, gameDate, gap, questionFor,
-  rating, snapToLine, valueToY, verdict, yToValue,
+  COATS, buildInvite, buildNudge, buildResult, checkName, coatFor, fanOut, gameDate, gap,
+  rating, snapToLine, valueToY, verdict, verdictOnGuess, yToValue, type CrewView,
 } from './index.ts'
 
 describe('scoring', () => {
@@ -19,6 +19,7 @@ describe('scoring', () => {
     expect(verdict(11, 'Jesse')).toBe('11 off. Solid friend.')
     expect(verdict(24, 'Jesse')).toBe('24 off. You two should talk.')
     expect(verdict(37, 'Jesse')).toBe('37 off. Jesse has never met you.')
+    expect(verdictOnGuess(37, 'Jesse')).toBe('37 off. Have you met Jesse?')
   })
 })
 
@@ -32,12 +33,6 @@ describe('the day', () => {
     expect(coatFor('2026-12-28')).toEqual({ name: 'Porch blue', hex: '#1F5F8B' })
     expect(coatFor('2026-12-27')).toEqual({ name: 'Slate', hex: '#3A3F47' })
     expect(COATS).toHaveLength(7)
-  })
-  it('gives consecutive days different questions and repeats after a full cycle', () => {
-    const n = dayNumber('2026-12-28')
-    expect(dayNumber('2026-12-29')).toBe(n + 1)
-    expect(questionFor(n)).not.toEqual(questionFor(n + 1))
-    expect(questionFor(n + questions.length)).toEqual(questionFor(n))
   })
 })
 
@@ -90,16 +85,28 @@ describe('names', () => {
   })
 })
 
-describe('nudge', () => {
-  it('names the friend and the topic, and carries no guess', () => {
-    const text = buildNudge({ to: 'Maya', topic: 'texting back' })
-    expect(text).toContain('Maya')
-    expect(text).toContain('texting back')
-    expect(text).not.toMatch(/\d/)
+describe('messages', () => {
+  const link = 'https://putyouat.com/c/KRQTMV'
+  const other = (name: string, yourPlacement: number | null, answer: number | null) => ({
+    seatId: name, name, claimed: true, answered: answer !== null, yourPlacement, aboutYou: null,
+    answer: answer === null ? { locked: true as const } : { locked: false as const, value: answer },
   })
-  it('swaps in the crew link once there is one', () => {
-    const text = buildNudge({ to: 'Maya', topic: 'texting back', link: 'putyouat.com/c/K7Q2M9' })
-    expect(text).toContain('putyouat.com/c/K7Q2M9')
-    expect(text).not.toContain('phone')
+  const view = (...others: ReturnType<typeof other>[]): CrewView => ({
+    code: 'KRQTMV', date: '2026-12-28', isCreator: true, player: null, startedBy: 'Jesse',
+    question: { dayNumber: 41, text: '', shortLabel: 'texting back', lowLabel: '', highLabel: '' },
+    you: { seatId: 'me', name: 'Jesse', answer: 50 }, others,
+  })
+  it('invites and nudges with the link and no guess', () => {
+    expect(buildInvite({ topic: 'texting back', link })).toBe(`I put you all on the line 👀\ntoday: texting back\n${link}`)
+    const nudge = buildNudge({ to: 'Maya', topic: 'texting back', link })
+    expect(nudge).toBe(`Maya, I put you on the line 👀\ntoday: texting back\n${link}`)
+    expect(nudge).not.toMatch(/\d/)
+  })
+  it('matches the spec’s result, with ratings and never the answers', () => {
+    expect(buildResult(view(other('Maya', 40, 44), other('Dev', 10, 30), other('Sam', 90, 57), other('Zoë', 5, null)), link))
+      .toBe(`Put You At #41: texting back\nMaya 🎯  Dev 🟡  Sam 🔴\n19 off on average\n${link}`)
+  })
+  it('leaves the average out while only one friend is revealed', () => {
+    expect(buildResult(view(other('Maya', 40, 44), other('Dev', 10, null)), link)).toBe(`Put You At #41: texting back\nMaya 🎯\n${link}`)
   })
 })
