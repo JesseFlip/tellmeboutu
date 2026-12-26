@@ -1,0 +1,51 @@
+name: Deploy
+# Runs only when someone starts it from the Actions tab.
+on:
+  workflow_dispatch:
+    inputs:
+      first_day:
+        description: First day of the question schedule, like 2027-01-04. It becomes day 1. Later runs keep days already scheduled.
+        required: true
+permissions:
+  contents: read
+concurrency: deploy
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  WRANGLER_SEND_METRICS: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm test
+      - name: Prepare the question schedule
+        env:
+          FIRST_DAY: ${{ inputs.first_day }}
+        run: node db/seed.ts "$FIRST_DAY" 60 > seed.local.sql
+      - name: Create the database and image store if they are missing
+        run: |
+          id() { pnpm exec wrangler d1 list --json | jq -r '.[] | select(.name == "putyouat") | .uuid'; }
+          [ -n "$(id)" ] || pnpm exec wrangler d1 create putyouat
+          pnpm exec wrangler r2 bucket info putyouat-previews > /dev/null 2>&1 || pnpm exec wrangler r2 bucket create putyouat-previews
+          DB_ID=$(id)
+          test -n "$DB_ID"
+          sed -i "s/\"database_name\": \"putyouat\"/\"database_name\": \"putyouat\", \"database_id\": \"$DB_ID\"/" wrangler.jsonc
+          grep -q "$DB_ID" wrangler.jsonc
+      - run: pnpm exec wrangler d1 migrations apply putyouat --remote
+      - run: pnpm exec wrangler d1 execute putyouat --remote --yes --file seed.local.sql
+      - run: pnpm exec wrangler deploy
+      - name: Set the token secret the first time
+        run: |
+          if ! pnpm exec wrangler secret list | grep -q TOKEN_SECRET; then
+            openssl rand -hex 32 | pnpm exec wrangler secret put TOKEN_SECRET
+          fi
