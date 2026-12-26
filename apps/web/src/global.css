@@ -1,0 +1,50 @@
+@font-face {
+  font-family: 'Hanken Grotesk';
+  src: url('/fonts/hanken-grotesk.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Gochi Hand';
+  src: url('/fonts/gochi-hand.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --coat: #3a3f47;
+  --white: #ffffff;
+  --yellow: #ffd84d;
+  --ink: #14171a;
+  --hand: 'Gochi Hand', 'Comic Sans MS', cursive;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--coat);
+  color: var(--white);
+  font: 17px/1.4 'Hanken Grotesk', system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+h1, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+h1:focus { outline: none; }
+:focus-visible:not(h1) { outline: 3px solid var(--white); outline-offset: 3px; }
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -185,6 +185,17 @@ putyouat.com/c/K7Q2M9
 - The link preview image reads “Maya, Dev, Sam: where did Jesse put you?” over a line with covered markers.
 - The story image, 1080 × 1920, shows only the sharer’s own reveal, and only after both people have locked.
 
+### Nudges
+
+*Added December 26, 2026, at the owner's request.*
+
+A nudge is a message one player sends to one friend they have already placed and who has not answered yet. It reaches friends who are not in the room.
+
+- The player taps **Nudge**, picks the friend, and the phone's share sheet opens with the message. The player chooses where it goes. The app sends nothing itself.
+- The message says that a guess exists, never what it is. The guess must not appear in the text, the link or the preview, even encoded.
+- Milestone 1 has no server, so the message asks the friend to come and answer on the sender's phone. From milestone 3 the same message carries the crew link, and the friend answers remotely.
+- **Copy** is the fallback wherever sharing is unavailable.
+
 ### Rules for honest growth
 
 - Never require an invite to see something the player has already earned.
@@ -468,6 +479,7 @@ Build crew creation, claiming, sharing, previews and result images.
 - [ ] A new person goes from tapping a link to seeing the reveal in under 45 seconds.
 - [ ] Previews look right in iMessage, WhatsApp, Discord, Instagram and Slack.
 - [ ] Sharing works, or falls back to copying, in Safari, Chrome and in-app browsers.
+- [ ] A nudge carries the crew link, and the friend can answer and see the reveal on their own phone.
 - [ ] **Gate:** three real group chats play for five days. At least two still play on day five without your prompting.
 
 ### Milestone 4: reasons to return
@@ -548,3 +560,23 @@ Run one at a time, and only on new crews.
 - [ ] Has a lawyer reviewed the age check, the policies and the use of friends’ names?
 - [ ] Which company owns the product and signs the accounts?
 - [ ] Who approves questions each week?
+
+## Decisions since the first draft
+
+These override the text above where they differ.
+
+| Date | Decision |
+| --- | --- |
+| Dec 26, 2026 | Milestone 1 is played by passing the phone: one person places friends, then each friend answers and sees a real reveal. |
+| Dec 26, 2026 | Test builds have a hidden **Next question** control. Tapping the question three times shows it. It is absent from production builds. |
+| Dec 26, 2026 | Placements lock one name at a time, in order. |
+| Dec 26, 2026 | Crowded names stagger on both sides of the line, with leaders to their true positions. While a name is being placed, locked names stay on the left so the right side is free for the active one. |
+| Dec 26, 2026 | Nudges are part of version 1. See "Nudges". |
+
+### Still open
+
+- **Milestone 2:** one answer serves all of a player's crews, but each crew's day starts in its creator's time zone, so two crews can be on different dates at once.
+- **Milestone 2:** the data model has nowhere to store the age result, idempotency keys or email codes.
+- **Milestone 3:** real group chats play at its gate, but the age check and data deletion arrive in milestone 5, and **Take my name off this** has no milestone. Proposed: move all three before that gate.
+- **Milestone 3:** with one friend revealed, the average in the result message is that friend's exact gap. Proposed: hide it until two are revealed.
+- **Milestone 3:** the verdict copy addresses the person being guessed. It needs a version for when the reader is the guesser.

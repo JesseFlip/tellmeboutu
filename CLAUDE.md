@@ -20,7 +20,7 @@ architecture. Read the relevant section before changing anything.
 Build in order and stop at each gate. Do not start a milestone until the owner
 has approved the one before it. Milestone 1 is approved by the owner on their phone.
 
-**Current: milestone 1, planned and not started.**
+**Current: milestone 1, built. Waiting for the owner’s phone check and the five-person gate.**
 
 ## Definition of done
 
@@ -30,4 +30,22 @@ unverified until the owner confirms it.
 
 ## Commands
 
-None yet. Add each command here when it exists and has been run.
+| Command | Does |
+| --- | --- |
+| `pnpm install` | Install |
+| `pnpm dev` | Run locally |
+| `pnpm typecheck` | Type check |
+| `pnpm test` | Unit tests |
+| `pnpm e2e` | Browser tests at 360, 390 and 768 px, with reduced motion on and off |
+| `pnpm build` | Production build |
+| `pnpm build:test` | Build with the hidden **Next question** control |
+| `pnpm build:relative` | Test build with relative paths, for hosting under any folder |
+
+`@playwright/test` is pinned to the version whose browser is preinstalled in Claude Code cloud sessions. Change both together.
+
+## Code map
+
+- `packages/shared`: pure rules (scoring, day and coat, name spacing, name checks, nudge text).
+- `apps/web/src/game.ts`: round state. `revealFor` is the only way a friend's screen reads a placement.
+- `apps/web/src/Placer.tsx`: dragging. It writes to the page directly; do not move marker positions into React state.
+- `content/questions.json`: starter questions, all `draft` until the owner approves them.

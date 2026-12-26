@@ -1,0 +1,6 @@
+{
+  // Milestone 1 is static files only. The Worker's code arrives in milestone 2.
+  "name": "putyouat",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./apps/web/dist", "not_found_handling": "single-page-application" }
+}
