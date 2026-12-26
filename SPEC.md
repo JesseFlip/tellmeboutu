@@ -580,10 +580,11 @@ These override the text above where they differ.
 | Dec 26, 2026 | Milestone 2 approved. Milestone 3 also builds the rate limits. Reopening a seat deletes that day's placements on it. |
 | Dec 26, 2026 | Crews on separate phones replace passing the phone, and the hidden **Next question** control is gone. |
 | Dec 26, 2026 | The average in the result message waits until two friends are revealed. |
+| Dec 26, 2026 | All 30 starter questions approved by the owner. |
 | Dec 26, 2026 | When a player leaves, a crew they started passes to its longest-standing other member. A crew with nobody else in it is deleted. |
 
 ### Still open
 
 - **Copy to approve:** the lines a guesser sees: “3 off. Have you been following Jesse?”, “11 off. You pay attention.”, “24 off. Ask more questions.”, “37 off. Have you met Jesse?”
 - **Milestone 4:** two people who share two crews can see each other's answer in one, then place perfectly in the other. Proposed: count only a player's first placement of someone each day toward the crew record.
-- **Before launch:** the starter questions are still drafts, and `#41`-style numbering needs a launch date. Only approved questions can be scheduled outside local testing.
+- **Before launch:** `#41`-style numbering needs a launch date. The first deploy sets it.

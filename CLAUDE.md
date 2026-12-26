@@ -68,4 +68,4 @@ The **Deploy** workflow on GitHub is run by hand. It needs the repository secret
 - `apps/worker/src/pages.ts` and `draw.ts`: link previews. They only read, and never show a value.
 - `apps/web/src/Crew.tsx`: joining, reveals, placing and the crew page, in that order.
 - `apps/web/src/Placer.tsx`: dragging. It writes to the page directly; do not move marker positions into React state.
-- `content/questions.json`: starter questions, all `draft` until the owner approves them.
+- `content/questions.json`: starter questions, all approved by the owner on December 26, 2026. New ones start as `draft`.
