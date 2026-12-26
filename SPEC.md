@@ -572,11 +572,12 @@ These override the text above where they differ.
 | Dec 26, 2026 | Placements lock one name at a time, in order. |
 | Dec 26, 2026 | Crowded names stagger on both sides of the line, with leaders to their true positions. While a name is being placed, locked names stay on the left so the right side is free for the active one. |
 | Dec 26, 2026 | Nudges are part of version 1. See "Nudges". |
+| Dec 26, 2026 | Milestone 1 approved by the owner. |
+| Dec 26, 2026 | A player answers each date once. Each crew shows its own current date's question, and that answer counts in every crew when the crew reaches the date. |
+| Dec 26, 2026 | The data model gains an age-passed field on `players`, a table for retry keys, and in milestone 4 a table for email codes. Birth year is never stored. Someone who fails the age check gets no player record. |
+| Dec 26, 2026 | The age check, data deletion and **Take my name off this** are built in milestone 3, before its gate. |
 
 ### Still open
 
-- **Milestone 2:** one answer serves all of a player's crews, but each crew's day starts in its creator's time zone, so two crews can be on different dates at once.
-- **Milestone 2:** the data model has nowhere to store the age result, idempotency keys or email codes.
-- **Milestone 3:** real group chats play at its gate, but the age check and data deletion arrive in milestone 5, and **Take my name off this** has no milestone. Proposed: move all three before that gate.
 - **Milestone 3:** with one friend revealed, the average in the result message is that friend's exact gap. Proposed: hide it until two are revealed.
 - **Milestone 3:** the verdict copy addresses the person being guessed. It needs a version for when the reader is the guesser.

@@ -20,7 +20,7 @@ architecture. Read the relevant section before changing anything.
 Build in order and stop at each gate. Do not start a milestone until the owner
 has approved the one before it. Milestone 1 is approved by the owner on their phone.
 
-**Current: milestone 1, built. Waiting for the owner’s phone check and the five-person gate.**
+**Current: milestone 2, in progress.** Milestone 1 was approved on December 26, 2026.
 
 ## Definition of done
 
