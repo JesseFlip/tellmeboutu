@@ -16,12 +16,27 @@ export const COATS = [
 const DAY_STARTS_AT_HOUR = 6
 const DAY_MS = 86_400_000
 
-/** The game's date on this device. Milestone 2 replaces this with the crew's time zone. */
-export function gameDate(now: Date) {
-  const back = now.getHours() < DAY_STARTS_AT_HOUR ? 1 : 0
-  // Calendar arithmetic, not minus 6 hours, so daylight saving changes cannot shift it.
-  return dateOf(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - back) / DAY_MS)
+/** The game's date in a time zone, or on this device if none is given. */
+export function gameDate(now: Date, timeZone?: string) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23',
+  }).formatToParts(now)
+  const get = (type: string) => Number(parts.find((p) => p.type === type)!.value)
+  const back = get('hour') < DAY_STARTS_AT_HOUR ? 1 : 0
+  // Reads the clock on the wall, so daylight saving changes cannot shift it.
+  return dateOf(Date.UTC(get('year'), get('month') - 1, get('day') - back) / DAY_MS)
 }
+
+export function isTimeZone(name: string) {
+  try {
+    return Boolean(name && new Intl.DateTimeFormat('en-US', { timeZone: name }))
+  } catch {
+    return false
+  }
+}
+
+/** Only the year is known, so the year someone turns 18 does not count yet. */
+export const isAdult = (birthYear: number, today: string) => Number(today.slice(0, 4)) - birthYear > 18
 
 export const dayNumber = (date: string) => Date.parse(`${date}T00:00:00Z`) / DAY_MS
 export const dateOf = (day: number) => new Date(day * DAY_MS).toISOString().slice(0, 10)

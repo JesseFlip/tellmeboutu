@@ -1,6 +1,15 @@
 {
-  // Milestone 1 is static files only. The Worker's code arrives in milestone 2.
   "name": "putyouat",
+  "main": "apps/worker/src/index.ts",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./apps/web/dist", "not_found_handling": "single-page-application" }
+  "assets": {
+    "directory": "./apps/web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // No database_id: Wrangler creates the database on first deploy and links it by name.
+  "d1_databases": [{ "binding": "DB", "database_name": "putyouat", "migrations_dir": "db/migrations" }],
+  // Clears old retry keys once a day.
+  "triggers": { "crons": ["17 9 * * *"] }
+  // TOKEN_SECRET is set with `wrangler secret put TOKEN_SECRET`, or in .dev.vars locally.
 }

@@ -8,6 +8,10 @@
   },
   "scripts": {
     "dev": "pnpm --filter @putyouat/web dev",
+    "dev:api": "wrangler dev",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "wrangler d1 migrations apply putyouat --local",
+    "db:seed": "node db/seed.ts",
     "build": "pnpm --filter @putyouat/web build",
     "build:test": "VITE_TEST_BUILD=1 pnpm --filter @putyouat/web build",
     "build:relative": "VITE_TEST_BUILD=1 pnpm --filter @putyouat/web exec vite build --base ./ --outDir dist-relative",
@@ -16,10 +20,13 @@
     "e2e": "playwright test"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@playwright/test": "1.63.0",
     "@types/node": "^22.20.8",
+    "drizzle-kit": "^0.31.11",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }

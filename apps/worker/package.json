@@ -1,0 +1,11 @@
+{
+  "name": "@putyouat/worker",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@putyouat/shared": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.6",
+    "zod": "^4.6.7"
+  }
+}

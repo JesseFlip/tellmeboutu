@@ -6,3 +6,5 @@ playwright-report/
 .wrangler/
 .dev.vars
 .env*
+!.dev.vars.example
+seed.local.sql

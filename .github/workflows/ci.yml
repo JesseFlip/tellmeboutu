@@ -15,8 +15,14 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
-      - run: pnpm test
       - run: pnpm build
+      - run: pnpm test
+      - name: Migrations match the schema
+        run: pnpm db:generate && test -z "$(git status --porcelain db)"
+      - name: The Worker bundles
+        run: pnpm exec wrangler deploy --dry-run
+        env:
+          WRANGLER_SEND_METRICS: false
       - name: Test controls are absent from the production build
         run: |
           if grep -rq "Next question" apps/web/dist; then exit 1; fi

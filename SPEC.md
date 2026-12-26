@@ -579,5 +579,9 @@ These override the text above where they differ.
 
 ### Still open
 
+- **Milestone 3:** the rate limits under "Abuse" have no milestone. Proposed: build them in milestone 3, because that is when strangers can first reach the API.
+- **Milestone 3:** if a claimed seat is reopened, the next person to claim it would see guesses made about the last one. Proposed: reopening deletes that day's placements on the seat.
+- **Milestone 4:** two people who share two crews can see each other's answer in one, then place perfectly in the other. Proposed: count only a player's first placement of someone each day toward the crew record.
+- **Before launch:** the starter questions are still drafts, and `#41`-style numbering needs a launch date. Only approved questions can be scheduled outside local testing.
 - **Milestone 3:** with one friend revealed, the average in the result message is that friend's exact gap. Proposed: hide it until two are revealed.
 - **Milestone 3:** the verdict copy addresses the person being guessed. It needs a version for when the reader is the guesser.
